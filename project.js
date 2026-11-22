@@ -1,0 +1,249 @@
+/* ==========================================================
+   صفحة دراسة الحالة — مكوّنات قابلة لإعادة الاستخدام
+   (بدون أي مكتبات خارجية)
+   ========================================================== */
+(function () {
+  "use strict";
+
+  const root = document.getElementById("project-root");
+  const params = new URLSearchParams(location.search);
+  const project = (window.PROJECTS || {})[params.get("p")];
+
+  /* ---------- أدوات مساعدة ---------- */
+  const esc = (s) =>
+    String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  const hasItems = (v) => (Array.isArray(v) ? v.length > 0 : Boolean(v));
+
+  /* ---------- المكوّنات ---------- */
+
+  /** إطار هاتف يعرض لقطة بنسبتها الأصلية دون تمدد */
+  function phoneFrame(shot, index, { eager = false, button = true } = {}) {
+    const img = `<img src="${esc(shot.src)}" width="${shot.width}" height="${shot.height}"
+        alt="${esc(shot.alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy" decoding="async"'} />`;
+    const screen = `<span class="phone-screen">${img}</span>`;
+    return button
+      ? `<button type="button" class="phone phone-btn" data-shot="${index}"
+           aria-label="تكبير الصورة: ${esc(shot.caption)}">${screen}</button>`
+      : `<div class="phone">${screen}</div>`;
+  }
+
+  function section(id, icon, title, body) {
+    return `
+      <section class="section" aria-labelledby="${id}-title">
+        <h2 class="section-title" id="${id}-title">
+          <span class="title-icon" aria-hidden="true">${icon}</span>${esc(title)}
+        </h2>
+        ${body}
+      </section>`;
+  }
+
+  const tagList = (tags) =>
+    `<div class="tags tags-flat">${tags.map((t) => `<span class="tag">${esc(t)}</span>`).join("")}</div>`;
+
+  const paragraphs = (list) => (Array.isArray(list) ? list : [list]).map((p) => `<p>${esc(p)}</p>`).join("");
+
+  /* ---------- الأقسام ---------- */
+  function renderHero(p) {
+    const shots = p.heroShots.map((id) => p.shots.findIndex((s) => s.id === id)).filter((i) => i >= 0);
+    return `
+      <a class="back-link" href="index.html#projects">
+        <span aria-hidden="true">→</span> العودة إلى جميع المشاريع
+      </a>
+
+      <header class="hero project-hero">
+        <div class="hero-info">
+          <span class="hero-badge">${esc(p.kind)}</span>
+          <h1 class="name ltr">${esc(p.title)}</h1>
+          <p class="project-tagline">${esc(p.tagline)}</p>
+          <p class="card-text">${esc(p.summary)}</p>
+          ${tagList(p.tags)}
+          <a class="btn btn-primary" href="#gallery-title">معرض الصور</a>
+        </div>
+        <div class="hero-phones" aria-label="لقطات رئيسية من التطبيق">
+          ${shots.map((i, n) => phoneFrame(p.shots[i], i, { eager: true }).replace('class="phone', `class="phone hero-phone hero-phone-${n + 1}`)).join("")}
+        </div>
+      </header>`;
+  }
+
+  function renderOverview(p) {
+    return section("overview", "📖", "نظرة عامة", `<div class="panel bio">${paragraphs(p.overview)}</div>`);
+  }
+
+  function renderProblemSolution(p) {
+    if (!p.problem && !p.solution) return "";
+    const box = (cls, label, text) =>
+      text ? `<article class="card"><h3 class="card-title">${label}</h3><p class="card-text">${esc(text)}</p></article>` : "";
+    return section("ps", "💡", "المشكلة والحل", `<div class="grid grid-2">${box("", "المشكلة", p.problem)}${box("", "الحل", p.solution)}</div>`);
+  }
+
+  function renderFeatures(p) {
+    if (!hasItems(p.features)) return "";
+    const cards = p.features
+      .map((f) => `<article class="card"><h3 class="card-title">${esc(f.title)}</h3><p class="card-text">${esc(f.text)}</p></article>`)
+      .join("");
+    return section("features", "✨", "أبرز الميزات", `<div class="grid grid-3">${cards}</div>`);
+  }
+
+  function renderRole(p) {
+    if (!p.role) return "";
+    const items = p.role.items.map((i) => `<li>${esc(i)}</li>`).join("");
+    return section("role", "🧑‍💻", "دوري ومسؤولياتي",
+      `<article class="card"><h3 class="card-title">${esc(p.role.title)}</h3><ul class="card-list">${items}</ul></article>`);
+  }
+
+  function renderTech(p) {
+    if (!hasItems(p.tech)) return "";
+    return section("tech", "🛠️", "التقنيات والأدوات",
+      `<ul class="skills-list">${p.tech.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`);
+  }
+
+  function renderUx(p) {
+    if (!hasItems(p.ux)) return "";
+    const cards = p.ux
+      .map((u) => `<article class="card"><h3 class="card-title">${esc(u.title)}</h3><p class="card-text">${esc(u.text)}</p></article>`)
+      .join("");
+    // شريط تمرير لأهم الشاشات
+    const picks = ["01-splash", "02-login", "03-home", "05-services", "10-add-event-form", "13-events-list"];
+    const slides = picks
+      .map((id) => p.shots.findIndex((s) => s.id === id))
+      .filter((i) => i >= 0)
+      .map((i) => `<figure class="slide">${phoneFrame(p.shots[i], i)}<figcaption>${esc(p.shots[i].caption)}</figcaption></figure>`)
+      .join("");
+    const carousel = `
+      <div class="carousel" role="region" aria-roledescription="carousel" aria-label="شاشات التطبيق">
+        <button type="button" class="carousel-btn" data-dir="1" aria-label="التالي">‹</button>
+        <div class="carousel-track" tabindex="0">${slides}</div>
+        <button type="button" class="carousel-btn" data-dir="-1" aria-label="السابق">›</button>
+      </div>`;
+    return section("ux", "🎨", "عرض تصميم الواجهة UI/UX", `${carousel}<div class="grid grid-2">${cards}</div>`);
+  }
+
+  function renderGallery(p) {
+    const items = p.shots
+      .map((s, i) => `<figure class="gallery-item">${phoneFrame(s, i)}<figcaption>${esc(s.caption)}</figcaption></figure>`)
+      .join("");
+    return section("gallery", "🖼️", "معرض لقطات التطبيق", `<div class="gallery">${items}</div>`);
+  }
+
+  function renderChallenges(p) {
+    if (!hasItems(p.challenges)) return "";
+    const cards = p.challenges
+      .map((c) => `<article class="card"><h3 class="card-title">${esc(c.title)}</h3>
+        <p class="card-text"><strong>التحدي:</strong> ${esc(c.challenge)}</p>
+        <p class="card-text"><strong>الحل:</strong> ${esc(c.solution)}</p></article>`)
+      .join("");
+    return section("challenges", "🧩", "التحديات التقنية والحلول", `<div class="grid grid-2">${cards}</div>`);
+  }
+
+  /* ---------- مكبّر الصور (Lightbox) ---------- */
+  function createLightbox(shots) {
+    const dlg = document.createElement("dialog");
+    dlg.className = "lightbox";
+    dlg.setAttribute("aria-label", "معاينة الصورة");
+    dlg.innerHTML = `
+      <button type="button" class="lb-btn lb-close" aria-label="إغلاق">✕</button>
+      <button type="button" class="lb-btn lb-prev" aria-label="الصورة السابقة">›</button>
+      <figure class="lb-figure">
+        <img class="lb-img" alt="" />
+        <figcaption class="lb-caption"></figcaption>
+      </figure>
+      <button type="button" class="lb-btn lb-next" aria-label="الصورة التالية">‹</button>`;
+    document.body.appendChild(dlg);
+
+    const img = dlg.querySelector(".lb-img");
+    const cap = dlg.querySelector(".lb-caption");
+    let current = 0;
+    let opener = null;
+
+    function show(i) {
+      current = (i + shots.length) % shots.length;
+      const s = shots[current];
+      img.src = s.src;
+      img.width = s.width;
+      img.height = s.height;
+      img.alt = s.alt;
+      cap.textContent = `${s.caption} — ${current + 1} / ${shots.length}`;
+    }
+
+    const open = (i, from) => { opener = from || null; show(i); if (!dlg.open) dlg.showModal(); };
+    const step = (d) => show(current + d);
+
+    dlg.querySelector(".lb-close").addEventListener("click", () => dlg.close());
+    dlg.querySelector(".lb-next").addEventListener("click", () => step(1));
+    dlg.querySelector(".lb-prev").addEventListener("click", () => step(-1));
+    dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); }); // النقر على الخلفية
+    dlg.addEventListener("close", () => opener && opener.focus());
+    dlg.addEventListener("keydown", (e) => {
+      // الاتجاه RTL: السهم الأيسر = التالي
+      if (e.key === "ArrowLeft") { e.preventDefault(); step(1); }
+      if (e.key === "ArrowRight") { e.preventDefault(); step(-1); }
+    });
+
+    // سحب باللمس
+    let x0 = null;
+    dlg.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+    dlg.addEventListener("touchend", (e) => {
+      if (x0 === null) return;
+      const dx = e.changedTouches[0].clientX - x0;
+      if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1);
+      x0 = null;
+    });
+
+    return { open };
+  }
+
+  /* ---------- شريط التمرير ---------- */
+  function initCarousels() {
+    document.querySelectorAll(".carousel").forEach((c) => {
+      const track = c.querySelector(".carousel-track");
+      c.querySelectorAll(".carousel-btn").forEach((b) =>
+        b.addEventListener("click", () => {
+          const step = track.clientWidth * 0.8;
+          // في RTL قيمة scrollLeft سالبة، لذلك نستخدم scrollBy بإشارة الاتجاه
+          track.scrollBy({ left: -Number(b.dataset.dir) * step, behavior: "smooth" });
+        })
+      );
+    });
+  }
+
+  /* ---------- التشغيل ---------- */
+  function renderNotFound() {
+    document.title = "المشروع غير موجود - نجوى النيربية";
+    root.innerHTML = `
+      <section class="section">
+        <h1 class="section-title">المشروع غير موجود</h1>
+        <p class="card-text">تعذّر العثور على المشروع المطلوب.</p>
+        <a class="btn btn-primary" href="index.html#projects">← العودة إلى جميع المشاريع</a>
+      </section>`;
+  }
+
+  function render(p) {
+    document.title = `${p.title} — دراسة حالة | نجوى النيربية`;
+    const desc = document.querySelector('meta[name="description"]');
+    if (desc) desc.content = p.summary;
+
+    root.innerHTML = [
+      renderHero(p),
+      renderOverview(p),
+      renderProblemSolution(p),
+      renderFeatures(p),
+      renderRole(p),
+      renderTech(p),
+      renderUx(p),
+      renderGallery(p),
+      renderChallenges(p),
+      `<div class="project-end"><a class="btn" href="index.html#projects">← العودة إلى جميع المشاريع</a></div>`,
+      `<footer class="footer"><p>© نجوى النيربية — جميع الحقوق محفوظة</p></footer>`,
+    ].join("");
+
+    const lightbox = createLightbox(p.shots);
+    root.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-shot]");
+      if (btn) lightbox.open(Number(btn.dataset.shot), btn);
+    });
+    initCarousels();
+  }
+
+  project ? render(project) : renderNotFound();
+})();
