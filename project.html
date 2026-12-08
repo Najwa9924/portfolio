@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Case study — Najwa Alnerabiah</title>
+    <meta name="description" content="A project case study by Najwa Alnerabiah, Flutter Developer." />
+    <meta name="theme-color" content="#0f1115" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f1115'/%3E%3Ctext x='16' y='22' font-family='sans-serif' font-size='17' font-weight='700' text-anchor='middle' fill='%23c4f82a'%3EN%3C/text%3E%3C/svg%3E" />
+    <script>
+      /* Set language and direction before first paint to avoid a layout flip */
+      (function () {
+        var lang = new URLSearchParams(location.search).get("lang");
+        try { lang = lang || localStorage.getItem("lang"); } catch (e) {}
+        if (lang === "ar") {
+          document.documentElement.lang = "ar";
+          document.documentElement.dir = "rtl";
+        }
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main" data-i18n="a11y.skip">Skip to content</a>
+    <header class="navbar">
+      <nav class="nav-inner" aria-label="Main navigation" data-i18n-aria="a11y.nav">
+        <a class="brand" href="index.html" data-i18n="brand">Najwa Alnerabiah</a>
+        <ul class="nav-links" id="nav-links">
+          <li><a href="index.html#about" data-i18n="nav.about">About</a></li>
+          <li><a href="index.html#experience" data-i18n="nav.experience">Experience</a></li>
+          <li><a href="index.html#projects" data-i18n="nav.projects">Projects</a></li>
+          <li><a href="index.html#skills" data-i18n="nav.skills">Skills</a></li>
+          <li><a href="index.html#education" data-i18n="nav.education">Education</a></li>
+          <li><a href="index.html#contact" data-i18n="nav.contact">Contact</a></li>
+        </ul>
+        <div class="lang-switch" role="group" aria-label="Language" data-i18n-aria="a11y.lang">
+          <button type="button" data-lang="en" lang="en" aria-pressed="true">English</button>
+          <button type="button" data-lang="ar" lang="ar" aria-pressed="false">العربية</button>
+        </div>
+        <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="nav-links" aria-label="Menu" data-i18n-aria="a11y.menu"><span></span><span></span><span></span></button>
+      </nav>
+    </header>
+
+    <main class="page" id="main">
+      <noscript>
+        <p class="panel">JavaScript is required to view this page.</p>
+        <a class="btn" href="index.html#projects">Back to all projects</a>
+      </noscript>
+    </main>
+
+    <script src="translations.js"></script>
+    <script src="i18n.js"></script>
+    <script src="projects-data.js"></script>
+    <script src="project.js"></script>
+  </body>
+</html>
